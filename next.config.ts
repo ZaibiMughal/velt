@@ -52,6 +52,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      // The /pricing page was removed (every pricing surface now routes to
+      // the contact form instead) — redirect stray links/search results.
+      { source: '/pricing', destination: '/', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

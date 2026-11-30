@@ -3,7 +3,7 @@ import { Geist, Geist_Mono, Fraunces } from "next/font/google";
 import "./globals.css";
 import PageTransition from "@/components/ui/PageTransition";
 import JsonLd from "@/components/JsonLd";
-import MobileStickyCTA from "@/components/ui/MobileStickyCTA";
+import StickyCTA from "@/components/ui/StickyCTA";
 import AdTracking from "@/components/ui/AdTracking";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -81,7 +81,7 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning>
         <PageTransition>{children}</PageTransition>
-        <MobileStickyCTA />
+        <StickyCTA />
         <Analytics />
         <AdTracking />
       </body>

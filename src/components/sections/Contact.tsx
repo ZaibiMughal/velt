@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
@@ -19,17 +19,7 @@ import { trackConversion } from '@/lib/tracking';
    code-splitting it out of the main bundle (ssr: false) is pure upside. */
 const GuidedBrief = dynamic(() => import('@/components/sections/GuidedBrief'), { ssr: false });
 
-const PLAN_OPTIONS = ['Launch MVP', 'Growth Platform', 'SaaS Platform', 'Not sure yet'] as const;
-
-/* Picking a plan implies a budget range, so preselect it too. */
-const PLAN_BUDGET: Record<string, '$5K–$10K' | '$10K–$25K' | '$25K–$50K'> = {
-  'Launch MVP': '$5K–$10K',
-  'Growth Platform': '$5K–$10K',
-  'SaaS Platform': '$10K–$25K',
-};
-
 const contactSchema = z.object({
-  plan: z.string().optional(),
   name: z.string().min(2, 'Name must be at least 2 characters'),
   email: z.string().email('Please enter a valid email address'),
   company: z.string().optional(),
@@ -209,46 +199,15 @@ function SuccessState() {
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [planFlash, setPlanFlash] = useState(0);
 
   const {
     register,
     control,
     handleSubmit,
-    setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { plan: 'Not sure yet' },
   });
-
-  const selectedPlan = watch('plan');
-
-  /* Selecting a plan (via pill click or the Packages CTA event) also
-     preselects the matching budget range. */
-  const applyPlan = useCallback(
-    (name: string) => {
-      setValue('plan', name);
-      const budget = PLAN_BUDGET[name];
-      if (budget) setValue('budget', budget, { shouldValidate: true });
-    },
-    [setValue],
-  );
-
-  /* A plan CTA in the Packages section dispatches this event before
-     scrolling here, so the matching pill arrives preselected. */
-  useEffect(() => {
-    function onSelectPlan(e: Event) {
-      const name = (e as CustomEvent<string>).detail;
-      if (PLAN_OPTIONS.includes(name as (typeof PLAN_OPTIONS)[number])) {
-        applyPlan(name);
-        setPlanFlash((n) => n + 1);
-      }
-    }
-    window.addEventListener('hexspire:select-plan', onSelectPlan);
-    return () => window.removeEventListener('hexspire:select-plan', onSelectPlan);
-  }, [applyPlan]);
 
   async function onSubmit(data: ContactFormData) {
     setErrorMessage(null);
@@ -337,38 +296,6 @@ export default function Contact() {
                   noValidate
                   className="flex flex-col gap-5"
                 >
-                  {/* Plan selector: preselected when a Packages CTA sent the
-                      visitor here, editable either way */}
-                  <div>
-                    <span className={labelClass} style={{ color: 'var(--color-muted)' }}>Plan you&apos;re interested in</span>
-                    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Plan you're interested in">
-                      {PLAN_OPTIONS.map((opt) => {
-                        const active = selectedPlan === opt;
-                        return (
-                          <motion.button
-                            /* planFlash in the key replays the pop when a
-                               Packages CTA preselects this pill */
-                            key={active ? `${opt}-${planFlash}` : opt}
-                            type="button"
-                            role="radio"
-                            aria-checked={active}
-                            onClick={() => applyPlan(opt)}
-                            animate={active ? { scale: [1, 1.12, 1] } : { scale: 1 }}
-                            transition={{ duration: 0.35 }}
-                            className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold"
-                            style={
-                              active
-                                ? { background: 'var(--color-primary-strong)', border: '2px solid var(--color-border-emphasis)', color: '#fff' }
-                                : { background: 'var(--color-bg)', border: '2px solid var(--color-border-muted)', color: 'var(--color-muted)' }
-                            }
-                          >
-                            {opt}
-                          </motion.button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
                   {/* Name */}
                   <div>
                     <label htmlFor="contact-name" className={labelClass} style={{ color: 'var(--color-muted)' }}>Name</label>

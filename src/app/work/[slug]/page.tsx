@@ -850,31 +850,20 @@ export default async function CaseStudyPage({
             }}>
               Fixed price, full source code, shipped in weeks. Tell us what you need and get a scoped plan within 24 hours.
             </p>
-            <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link
-                href={BOOKING_ENABLED ? CAL_URL : '/#contact'}
-                {...(BOOKING_ENABLED ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="border-2"
-                style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 8,
-                  padding: '14px 32px', borderRadius: 999, textDecoration: 'none',
-                  background: 'var(--color-primary-strong)',
-                  borderColor: 'var(--color-text)',
-                  color: '#fff', fontSize: 15, fontWeight: 600,
-                }}
-              >
-                {PRIMARY_CTA_LABEL}
-              </Link>
-              <Link href="/#packages" className="border-2" style={{
+            <Link
+              href={BOOKING_ENABLED ? CAL_URL : '/#contact'}
+              {...(BOOKING_ENABLED ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className="border-2"
+              style={{
                 display: 'inline-flex', alignItems: 'center', gap: 8,
                 padding: '14px 32px', borderRadius: 999, textDecoration: 'none',
-                borderColor: 'var(--color-border-muted)',
-                color: 'var(--color-text)', fontSize: 15, fontWeight: 500,
-                background: 'var(--color-surface)',
-              }}>
-                See Pricing
-              </Link>
-            </div>
+                background: 'var(--color-primary-strong)',
+                borderColor: 'var(--color-text)',
+                color: '#fff', fontSize: 15, fontWeight: 600,
+              }}
+            >
+              {PRIMARY_CTA_LABEL}
+            </Link>
           </div>
         </div>
 

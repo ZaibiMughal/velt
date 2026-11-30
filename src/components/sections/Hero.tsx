@@ -219,9 +219,6 @@ export default function Hero() {
           <Button size="lg" variant="primary" onClick={() => scrollTo('#contact')}>
             Start Your Project
           </Button>
-          <Button size="lg" variant="secondary" onClick={() => scrollTo('#packages')}>
-            View Plans →
-          </Button>
         </div>
 
         {/* The honest terms as one quiet caption: specifics beat a badge

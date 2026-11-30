@@ -614,7 +614,7 @@ export default function GuidedBrief() {
   // The trigger link lives inside the Contact section's motion.form, which
   // (like any Framer Motion element) keeps a `transform` style applied even
   // at rest — that creates a CSS stacking context that traps this modal's
-  // z-index below MobileStickyCTA's, regardless of how high it's set.
+  // z-index below StickyCTA's, regardless of how high it's set.
   // Porting straight to <body> escapes that trap entirely.
   useEffect(() => { setMounted(true); }, []);
 

@@ -5,7 +5,6 @@ import Footer from '@/components/layout/Footer';
 import Hero from '@/components/sections/Hero';
 import Trust from '@/components/sections/Trust';
 import Rescue from '@/components/sections/Rescue';
-import Packages from '@/components/sections/Packages';
 import HowWeWork from '@/components/sections/HowWeWork';
 import WhyHexspire from '@/components/sections/WhyHexspire';
 import Portfolio from '@/components/sections/Portfolio';
@@ -69,7 +68,6 @@ export default async function Home() {
         <Testimonials testimonials={testimonials} />
         <HowWeWork />
         <WhyHexspire />
-        <Packages />
         <PaymentStructure />
         <FAQ />
         <AskAI />

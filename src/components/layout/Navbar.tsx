@@ -11,7 +11,7 @@ import { CAL_URL, BOOKING_ENABLED, PRIMARY_CTA_LABEL } from '@/lib/site';
 
 const NAV_LINKS = [
   { label: 'Work', href: '#work' },
-  { label: 'Pricing', href: '#packages' },
+  { label: 'Get a Quote', href: '#contact' },
   { label: 'FAQ', href: '#faq' },
 ];
 

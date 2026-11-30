@@ -61,10 +61,8 @@ See `src/components/ui/AdTracking.tsx` (loads the tags) and `src/lib/tracking.ts
 ```
 src/
   app/
-    layout.tsx              Global layout — Geist + Fraunces fonts, metadata, PageTransition, JsonLd, MobileStickyCTA, Vercel Analytics
+    layout.tsx              Global layout — Geist + Fraunces fonts, metadata, PageTransition, JsonLd, StickyCTA, Vercel Analytics
     page.tsx                Homepage (imports all section components)
-    pricing/
-      page.tsx               /pricing — full plan comparison table (see Pricing section below)
     work/
       page.tsx              /work listing page — 3-column grid, filter by mobile/web
       [slug]/page.tsx       Case study detail page
@@ -86,16 +84,15 @@ src/
       Testimonials.tsx       Dark panel + LaptopScene illustration. See "Testimonials" section below for the read-more modal and video modal
       HowWeWork.tsx          Wavy dotted spine timeline; alternating sides on desktop, single-sided on mobile. Spine path is generated at the element's measured pixel height (a stretched fixed viewBox stretches the dash pattern into invisibility on tall/mobile layouts)
       WhyHexspire.tsx
-      Packages.tsx           Flat 3-up grid (desktop) + pill tab bar; stacked list on mobile. Featured tier = black 2px border vs muted. CTAs dispatch `hexspire:select-plan` so the contact form preselects plan + budget
       PaymentStructure.tsx   Segmented 30/70 payment bar + handover chips on the accent panel
       FAQ.tsx
       AskAI.tsx              "Still not sure" proof banner: watch testimonials / see work / book-call CTAs
-      Contact.tsx            Plan pill selector (listens for `hexspire:select-plan`), SuccessDeck in the xl left margin
+      Contact.tsx            SuccessDeck in the xl left margin. No pricing shown anywhere in the form — see "Pricing" section below
       GuidedBrief.tsx        See "Guided brief" section below — modal is portaled to <body>, don't move it back inline. Also listens for `hexspire:open-brief`
       DeepDive.tsx           'use client' — expand/collapse per-platform breakdown on case study pages; platform-type icons from react-icons/fa6
     ui/
       PageTransition.tsx
-      MobileStickyCTA.tsx   Mobile-only bottom CTA bar, appears after 600px scroll, hides near contact form. z-index 90.
+      StickyCTA.tsx         Persistent CTA, appears after 600px scroll, hides near contact form. Mobile: full-width bottom bar. Desktop: bottom-right corner pill. z-index 90.
       LogoMark.tsx            THE brand mark (dim outer hexagon ring + solid gradient inner hexagon). This is the source of truth for "the logo" — see "Logo" section below, do not confuse with icon.svg
       Wordmark.tsx            "Hex" + gradient "Spire" text lockup, used next to LogoMark in Navbar/Footer/GuidedBrief
       IllustratedDevices.tsx  AnimatedPhone + AnimatedBrowser: flat 2D device frames with a real screenshot clipped into the drawn screen (abstract animated UI as the no-screenshot fallback). Used by Portfolio and /work cards
@@ -112,8 +109,6 @@ src/
   data/
     faqs.ts
     features.ts
-    packages.ts              3 pricing tiers — see "Pricing" section below for the priceNote field
-    pricing-comparison.ts     Full categorized feature-comparison table data for /pricing (separate from packages.ts — see "Pricing" section)
     process.ts
     work/
       index.ts              CaseStudy TypeScript interface
@@ -195,16 +190,15 @@ Video testimonials shot on a phone are typically 4K and absurdly large (~900MB f
 
 ## Pricing
 
-Two places show pricing, driven by two related but separate data files:
+**As of 2026-11, no dollar amount is shown anywhere on the site.** This replaced an earlier public pricing model (a homepage `Packages` tier section + a full `/pricing` comparison table) after several leads disengaged on seeing a number before ever talking to us. Design rationale: `docs/superpowers/specs/2026-11-30-hide-pricing-design.md`.
 
-- **`src/data/packages.ts`** — the 3 tiers shown on the homepage `Packages` section (3D fan cards + tab bar/mobile list). Each `Package` has a `price` string and an optional `priceNote` (defaults to `'Fixed'` if omitted). SaaS Platform uses `priceNote: 'Starting from'` since it's the tier where actual scope can run higher than the listed number — the other two tiers are genuinely fixed-price and don't set this field.
-- **`src/data/pricing-comparison.ts`** — the full categorized row-by-row comparison table on `/pricing`. Kept as a separate data structure (not derived from `packages.ts`) because its rows need per-tier variant text (e.g. "1 platform" vs "Both platforms") and category grouping that a flat `features: string[]` array can't express cleanly.
+- The homepage `Packages` section, `/pricing` page, `src/data/packages.ts`, and `src/data/pricing-comparison.ts` are all **deleted**, not hidden. `/pricing` permanently redirects to `/` (`next.config.ts` `redirects()`).
+- `src/components/JsonLd.tsx`'s `serviceSchema` keeps the `hasOfferCatalog` offer names/descriptions (Launch MVP / Growth Platform / SaaS Platform) but has no `price`/`priceCurrency` fields and no `priceRange`, since Google can render either as visible pricing in search results.
+- The contact form (`Contact.tsx`) still asks the visitor's own `budget` range (a lead-qualification question, not advertised pricing) but no longer has a tier/"plan" selector — there's nothing left on the site to name those tiers for a visitor filling the form.
+- Phrases like "Fixed pricing" / "Fixed Pricing" (Hero chip, `features.ts`, SEO metadata, case study footer copy) are intentionally kept: they carry no dollar figure, so they communicate "predictable, fixed-scope engagement" without the sticker-shock problem this change targets.
+- `faqs.ts` has one qualitative "How much does a project cost?" entry (no numbers) and a reworded DIY-objection entry (the dollar figure that used to anchor its question was removed) in place of the old numbered answers.
 
-**Current prices** (as of this writing): Launch MVP $10,000, Growth Platform $15,000, SaaS Platform $20,000 (starting from). If these change again, update `packages.ts` — `pricing-comparison.ts` doesn't duplicate the dollar amounts, only feature-level differences, so it needs no changes for a pure price update. The dollar amounts are also mirrored in the `hasOfferCatalog` offers in `src/components/JsonLd.tsx`'s `serviceSchema` — keep those in sync too, they're not auto-derived from `packages.ts`.
-
-**Foundation-level items are universal, not tier-gated.** Scalable architecture, security best practices, and performance optimization show as included on *all three* tiers (grouped under "Foundation and quality" in the comparison table), not just the top tier. Implying the cheaper tiers ship insecure or unoptimized work reads badly on a comparison table — these are baseline standards, not upsells. The SaaS-only "Advanced" category is real premium differentiation instead: real-time communication, third-party analytics integration, Core Web Vitals monitoring, multi-tenant architecture support.
-
-The homepage's `Packages` section links to `/pricing` via a small "See the full plan comparison" link near the payment-terms line — that's the only cross-link between the two; the homepage cards intentionally stay a quick-glance summary (7 features max, "+N more included") rather than growing into the full table.
+If pricing is ever made public again, treat it as a new design decision, not a revert: check whether the lead-qualification pattern in `Contact.tsx`/`GuidedBrief.tsx` (asking the visitor's budget) should stay either way.
 
 ---
 
@@ -220,7 +214,7 @@ Video testimonials additionally need `video_thumbnail_url` (a still frame) for t
 
 `GuidedBrief.tsx` is a 7-step full-screen modal, triggered from a link inside `Contact.tsx`.
 
-**The modal is portaled to `document.body` via `createPortal` — do not move it back to rendering inline.** It used to render in place inside `Contact.tsx`'s `motion.form`. Framer Motion elements keep a `transform` style applied even at rest (even an identity `translateY(0px)`), and *any* non-`none` transform on an ancestor creates a new CSS stacking context. That trapped the modal's `z-index: 300` inside that ancestor's local stacking context, so it no longer competed against `MobileStickyCTA`'s `z-index: 90` on the *global* scale — the sticky CTA rendered on top of the modal's own Next button regardless of the modal's much higher z-index number. This is a general trap, not a one-off: **any full-screen overlay nested inside a Framer Motion ancestor should be portaled to `<body>`**, not just given a higher z-index (a higher number inside a trapped stacking context still loses).
+**The modal is portaled to `document.body` via `createPortal` — do not move it back to rendering inline.** It used to render in place inside `Contact.tsx`'s `motion.form`. Framer Motion elements keep a `transform` style applied even at rest (even an identity `translateY(0px)`), and *any* non-`none` transform on an ancestor creates a new CSS stacking context. That trapped the modal's `z-index: 300` inside that ancestor's local stacking context, so it no longer competed against `StickyCTA`'s `z-index: 90` on the *global* scale — the sticky CTA rendered on top of the modal's own Next button regardless of the modal's much higher z-index number. This is a general trap, not a one-off: **any full-screen overlay nested inside a Framer Motion ancestor should be portaled to `<body>`**, not just given a higher z-index (a higher number inside a trapped stacking context still loses).
 
 Other things baked into this component worth knowing before changing it:
 - The close button is a proper `X` icon + "Back to site" label, not just a bare "Esc" text button — "Esc" reads as a keyboard hint, not a tappable control, and mobile has no Escape key at all.
@@ -247,7 +241,7 @@ Collected here because getting this wrong is easy and the failure mode (an eleme
 | Homepage section content | auto/0 | |
 | Navbar header (`Navbar.tsx`) | 65 | Must stay above the mobile menu overlay so the hamburger→X toggle stays visible and clickable while the menu is open |
 | Mobile menu overlay (`Navbar.tsx`) | 60 (`z-[60]`) | |
-| `MobileStickyCTA.tsx` | 90 | |
+| `StickyCTA.tsx` | 90 | |
 | `SecretToast.tsx` | 95 | Sits above the mobile sticky CTA |
 | `GuidedBrief.tsx` modal | 300 | Portaled to `document.body` — see "Guided brief" section above for why this matters more than the number itself |
 
@@ -379,6 +373,5 @@ Typography: Fraunces (weight 500, tight tracking, one italic word for emphasis, 
 - **Deep dives in TypeScript** — keeping them in a `.ts` file rather than the DB keeps the case study page query simple and avoids an extra round-trip; edit via code deploy
 - **No placeholder images** — if `cover_image` is null, the illustrated devices render their abstract animated UI instead (this fallback also covers NDA/no-screenshot engagements)
 - **Overlays get portaled when nested inside animated ancestors** — see "Z-index layering" above; a stacking context trap doesn't announce itself, it just silently breaks click targets
-- **Cross-section wiring uses window CustomEvents** — `hexspire:select-plan` (Packages CTA → contact form preselects plan + budget) and `hexspire:open-brief` (Rescue CTA → opens the guided brief). Same-page client components, no shared state needed
-- **Contact form carries a `plan` field** — optional in the API schema, gets its own row in the enquiry email, and is prefixed into the stored description (`contact_submissions` has no plan column; prefix avoids a migration)
+- **Cross-section wiring uses window CustomEvents** — `hexspire:open-brief` (Rescue CTA → opens the guided brief). Same-page client components, no shared state needed. (The `hexspire:select-plan` event and the contact form's `plan` field were removed along with the `Packages` section — see "Pricing" above.)
 - **In-view animations on zero-size elements silently never fire** — IntersectionObserver reports nothing for a `scaleX(0)` element, and Framer's `pathLength` animation takes over `stroke-dasharray` (killing dashed lines). Put viewport triggers on a full-size parent and drive children via variants; don't combine pathLength with custom dash patterns

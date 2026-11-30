@@ -18,7 +18,7 @@ function Logo() {
 
 const NAV_LINKS = [
   { href: '/work', label: 'Work' },
-  { href: '/#packages', label: 'Pricing' },
+  { href: '/#contact', label: 'Get a Quote' },
   { href: '/#services', label: 'Process' },
   { href: '/#faq', label: 'FAQ' },
 ];
